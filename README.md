@@ -30,3 +30,7 @@
 - [项目结构、配置示例与打包命令](mark-prism/references/project.md)
 - [视觉小样与章节级设计](mark-prism/references/preview.md)
 - [排版与文字校阅](mark-prism/references/editorial.md)
+
+## 许可证
+
+MarkPrism 采用 [MIT 许可证](LICENSE)。
