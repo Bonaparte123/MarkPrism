@@ -1,0 +1,4 @@
+interface:
+  display_name: "MarkPrism"
+  short_description: "用真实笔记比较视觉小样，按章设计离线阅读、课堂演示与打印报告"
+  default_prompt: "请用 $mark-prism 将我的课程笔记制作为离线 HTML，兼顾讲解和打印。"

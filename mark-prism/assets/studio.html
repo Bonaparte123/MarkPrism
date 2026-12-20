@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="layout-studio" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+<title>版式试排</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3f0;color:#202824;font:14px/1.55 "Microsoft YaHei",sans-serif;--green:#155846;--line:#d1d6cf}
+button,select,a,textarea{font:inherit;color:inherit}button,select,.button{background:white;cursor:pointer;border:1px solid var(--line);padding:7px 14px;border-radius:5px;white-space:nowrap;text-decoration:none}
+button:hover,.button:hover,select:hover{border-color:var(--green)}button:disabled{opacity:.4;cursor:auto}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #558778;outline-offset:2px}
+.primary{background:var(--green);border-color:var(--green);color:white}
+header,.tools,.name,.switch,.choice,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 3.5vw;background:white;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;margin:0;line-height:1.3}header span{font-size:14px;padding-right:18px;border-right:1px solid var(--line);color:#59675e}
+header button:first-of-type{margin-left:auto}
+main{width:93%;max-width:1780px;margin:auto;padding-bottom:38px}
+.tools{margin:22px 0 12px}
+.switch{gap:0;background:#e1e5df;border-radius:6px;padding:3px}
+.switch button{background:transparent;border:none;padding:6px 14px;color:#48544e}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1f38241b;color:var(--green);font-weight:bold}
+#part{max-width:min(32vw,340px);text-overflow:ellipsis}
+#jump{border:none;background:transparent;color:var(--green);padding-inline:4px}
+#position{margin-left:auto}#previous,#next{padding:5px 12px;font-size:17px}
+#editors{background:white;padding:14px 16px;margin:18px 0;border-block:1px solid var(--line)}
+#editors label{display:flex;gap:10px;align-items:center}
+#editors select{background:#f8f9f7}#notice{color:#536358}
+#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:24px;margin-top:26px}
+#panels.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panels.edit{display:block;margin:20px auto 0;max-width:1280px}
+article{min-width:0}.name{justify-content:space-between;min-height:36px}
+.name h2{font-size:18px;font-weight:600;margin:0}.letter{font:italic 24px Georgia;color:var(--green);margin-right:12px}
+.name button{font-size:13px;color:var(--green);background:transparent;border-color:#9bb2a8}
+.name .pair{display:flex;gap:8px;flex-wrap:wrap}
+.name button.take{background:white}
+.name button:hover{background:white}
+article p,footer{color:#536358;font-size:13px;margin:5px 0 12px}
+.page{position:relative;background:white;overflow:hidden;box-shadow:0 2px 9px #162f2310;outline:1px solid var(--line)}
+iframe{position:absolute;border:none;transform-origin:top left;top:0;left:0;background:white}
+footer{justify-content:space-between;margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+dialog{border:none;border-radius:9px;width:min(520px,94vw);padding:28px;color:inherit}dialog::backdrop{background:#142d2866}
+dialog h2{margin:0 0 12px}textarea{display:block;width:100%;margin:16px 0;resize:vertical;padding:12px;background:#f6f7f4;border:1px solid var(--line)}
+#message{font-size:13px;color:var(--green)}[hidden]{display:none!important}
+@media(max-width:1100px){#panels.three{grid-template-columns:1fr}#position{margin-left:0}}
+@media(max-width:680px){header{gap:10px;padding:12px 4%}header h1{font-size:16px;flex:1}header span{display:none}button,select,.button{padding:6px 10px}header button{font-size:13px}.tools{margin:12px 0;gap:10px}.switch button{padding:6px 10px}#part{max-width:70vw}#panels{margin-top:14px}#editors{gap:10px}.name h2{font-size:16px}#editors label{font-size:13px}#notice{font-size:12px}}
+@media(max-width:680px){#position{display:none}#part{max-width:44vw}#jump{font-size:12px}#previous,#next{padding:4px 9px}.tools{gap:8px}.tools .switch:nth-child(2){margin-right:8%}}
+</style></head>
+<body>
+<header><span>版式试排</span><h1 id="title"></h1><button id="reset">恢复当前稿</button><button class="primary" id="save">导出选择</button></header>
+<main>
+<div class="tools">
+<div class="switch"><button id="compare">并排比较</button><button id="edit">我的方案</button></div>
+<div class="switch"><button id="reading">阅读</button><button id="stage">演示</button></div>
+<select id="part" aria-label="预览位置"></select><button id="jump">看重点章</button>
+<span id="position"></span><button id="previous" aria-label="上一处">←</button><button id="next" aria-label="下一处">→</button>
+</div>
+<div class="choice" id="editors" hidden>
+<label>整体<select id="direction"></select></label>
+<label>本章阅读<select id="chapter"></select></label>
+<label>本章演示<select id="slide"></select></label>
+<button id="clear">本章跟随整体</button><span id="notice"></span>
+</div>
+<div id="panels"></div>
+<footer><span id="hint"></span><span>仅供试排 · 打印沿用标准报告</span></footer>
+</main>
+<dialog id="result">
+<h2>带回项目</h2>
+<p>复制下面的指令给 Codex，或下载版式文件后交给它。应用后，后续更新会沿用这些选择。</p>
+<textarea id="request" rows="6" readonly aria-label="给 Codex 的指令"></textarea>
+<div class="row"><button class="primary" id="copy">复制指令</button><a class="button" id="download">下载 JSON</a><button id="close">返回试排</button></div>
+<p id="message">本地小样不会自动改写项目。关闭前请导出选择。</p></dialog>
+<script>
+"use strict";
+const model=@@PAYLOAD@@;
+const el=id=>document.getElementById(id);
+const labels={original:'沿用原稿',folio:'旁题精读',plate:'图解优先',native:'原稿布局',flow:'单栏叙述',margin:'侧栏标题',figure:'宽幅图文',reverse:'图左文右',center:'上下居中'};
+const selected=structuredClone(model.selected);
+let editing=false,stage=false,index=-1,step=0,download='';
+const chapter=()=>model.sections[index];
+const count=()=>index<0?1:Math.max(1,model.steps[index]);
+const slidePos=()=>index<0?0:1+model.steps.slice(0,index).reduce((s,n)=>s+n,0)+step;
+const label=i=>i<0?'封面':`${i+1}　${model.sections[i]}`;
+el('title').textContent=model.title;
+document.title=model.title+' · 版式试排';
+el('part').add(new Option('封面','-1'));
+model.sections.forEach((v,i)=>el('part').add(new Option(label(i),i)));
+function options(key,values,inherit){
+ if(inherit)el(key).add(new Option('跟随整体',''));
+ for(const val of values)el(key).add(new Option(labels[val],val));
+}
+options('direction',model.fields.direction,false);
+options('chapter',model.fields.reading,true);
+options('slide',model.fields.stage,true);
+function frameSource(layout){
+ const encoded=JSON.stringify(layout).replaceAll('<','\\u003c');
+ const setup='\ndoc.layout='+encoded+';\n';
+ const go=stage?`stage.hidden=false;document.body.classList.add('showing');show(${slidePos()});resize();requestAnimationFrame(resize);`
+        :index<0?'':`document.querySelector('.cover').style.display='none';
+          for(let i=0;i<${index};i++)$('sec'+i).style.display='none';
+          $('running').hidden=false;`;
+ // 在独立沙箱中重用正式渲染器。试排不打开系统全屏或浏览器打印对话框。
+ const bridge=`\nif(visual.stop)visual.stop();
+ document.addEventListener('click',event=>{
+  if(event.target.closest('header,.footer,a')){event.preventDefault();event.stopImmediatePropagation()}
+ },true);
+ document.addEventListener('keydown',event=>{if(!event.target.matches('input,select,textarea'))event.stopImmediatePropagation()},true);
+ ${go}
+ document.querySelector('header').inert=true;
+ document.querySelector('.footer').inert=true;
+ window.addEventListener('load',()=>{resize();document.body.dataset.ready='yes'});
+ `;
+ return model.page.replace('\nconst visual={};',()=>setup+'const visual={};')
+  .replace(/<\/script>\s*<\/body>\s*<\/html>\s*$/,()=>bridge+'<\/script></body></html>');
+}
+const ro=new ResizeObserver(entries=>{
+ for(const e of entries){
+  const box=e.target,frame=box.firstElementChild,w=e.contentRect.width;
+  if(!w||!frame)continue;
+  const width=stage?1280:editing||innerWidth<681?Math.round(w):1120;
+  const scale=w/width;
+  const height=stage?720:Math.round(Math.max(430,Math.min(innerHeight*.68,editing?880:w*.78))/scale);
+  if(+frame.width!==width)frame.width=width;
+  if(+frame.height!==height)frame.height=height;
+  frame.style.transform=`scale(${scale})`;
+  box.style.height=height*scale+'px';
+ }
+});
+function render(){
+ for(const id of ['compare','edit','reading','stage'])el(id).setAttribute('aria-pressed',String(({compare:!editing,edit:editing,reading:!stage,stage})[id]));
+ el('part').value=index;
+ el('editors').hidden=!editing;
+ el('direction').value=selected.direction;
+ const local=Object.hasOwn(selected.chapters,chapter())?selected.chapters[chapter()]:{};
+ el('chapter').value=local.reading||'';
+ el('slide').value=local.stage||'';
+ for(const k of ['chapter','slide','clear'])el(k).disabled=index<0;
+ el('notice').textContent=index<0?'选一章即可单独调整。':'已单独设置 '+Object.keys(selected.chapters).length+' 章';
+ el('position').textContent=stage?`第 ${step+1} / ${count()} 步`:index<0?'封面':`第 ${index+1} / ${model.sections.length} 章`;
+ el('previous').disabled=index<0;
+ el('next').disabled=index===model.sections.length-1&&(!stage||step===count()-1);
+ el('save').disabled=!editing;
+ el('hint').textContent=editing?'分章选择优先于整体风格。更改整体会保留单独指定的章节。':'同一份内容，选择一版后可单独调整各章。滚动小样看正文，使用上方箭头翻页。';
+ ro.disconnect();
+ const panels=el('panels');
+ panels.replaceChildren();
+ panels.className=editing?'edit':model.options.length===3?'three':'';
+ const list=editing?[{name:'',description:'',layout:selected}]:model.options;
+ list.forEach((item,i)=>{
+   const article=document.createElement('article');
+   if(!editing){
+    article.innerHTML='<div class="name"><h2><span class="letter"></span></h2><div class="pair"><button class="whole">整体选用</button></div></div><p></p>';
+    article.querySelector('span').textContent=String.fromCharCode(65+i);
+    article.querySelector('h2').append(item.name);
+    article.querySelector('p').textContent=item.description;
+    article.querySelector('button').onclick=()=>{
+      Object.assign(selected,structuredClone(item.layout));
+      editing=true;render();
+    };
+    if(index>=0){
+      const take=document.createElement('button');
+      take.className='take';
+      take.textContent=stage?'只用本章演示构图':'只用本章阅读布局';
+      take.onclick=()=>{
+        const fallback={original:['native','native'],folio:['margin','center'],plate:['figure','reverse']};
+        const value=item.layout.chapters[chapter()]?.[stage?'stage':'reading']||fallback[item.layout.direction][stage?1:0];
+        el(stage?'slide':'chapter').value=value;
+        editing=true;
+        update();
+      };
+      article.querySelector('.pair').append(take);
+    }
+   }
+   const box=document.createElement('div'),frame=document.createElement('iframe');
+   box.className='page';frame.title=(item.name||'我的方案')+' · '+label(index);
+   frame.setAttribute('sandbox','allow-scripts');
+   box.append(frame);article.append(box);panels.append(article);
+   const width=stage?1280:editing||innerWidth<681?box.clientWidth:1120;
+   frame.width=width;frame.height=stage?720:800;
+   frame.srcdoc=frameSource(item.layout);
+   ro.observe(box);
+ });
+}
+function go(i){index=i;step=0;render()}
+el('compare').onclick=()=>{editing=false;render()};
+el('edit').onclick=()=>{editing=true;render()};
+el('stage').onclick=()=>{stage=true;step=0;render()};
+el('reading').onclick=()=>{stage=false;step=0;render()};
+el('part').onchange=e=>go(+e.target.value);
+el('jump').onclick=()=>go(model.dense);
+el('previous').onclick=()=>{
+ if(stage&&step>0)step--;
+ else if(index>=0){index--;step=stage?count()-1:0}
+ render();
+};
+el('next').onclick=()=>{
+ if(stage&&step<count()-1)step++;
+ else if(index<model.sections.length-1){index++;step=0}
+ render();
+};
+el('reset').onclick=()=>{Object.assign(selected,structuredClone(model.selected));editing=true;render()};
+el('direction').onchange=e=>{selected.direction=e.target.value;render()};
+function update(){
+ if(index<0)return;
+ const local={};
+ if(el('chapter').value)local.reading=el('chapter').value;
+ if(el('slide').value)local.stage=el('slide').value;
+ const entries=Object.entries(selected.chapters).filter(([key])=>key!==chapter());
+ if(Object.keys(local).length)entries.push([chapter(),local]);
+ selected.chapters=Object.fromEntries(entries);
+ render();
+}
+el('chapter').onchange=()=>{stage=false;step=0;update()};
+el('slide').onchange=()=>{stage=true;step=0;update()};
+el('clear').onclick=()=>{el('chapter').value='';el('slide').value='';update()};
+el('save').onclick=()=>{
+ if(download)URL.revokeObjectURL(download);
+ const data=JSON.stringify(selected,null,2);
+ download=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+ el('download').download=model.title.replace(/[\\/:*?"<>|]/g,'_')+'-版式.json';
+ el('download').href=download;
+ el('request').value='请按下列版式选择更新这份作品，保留正文、计算和打印内容。只应用版式字段，并重新验证。\n'+data;
+ el('message').textContent='小样不会自动改写项目，关闭前请导出选择。';
+ el('result').showModal();
+};
+el('close').onclick=()=>el('result').close();
+el('copy').onclick=async()=>{
+ el('request').select();
+ try{await navigator.clipboard.writeText(el('request').value);el('message').textContent='已复制，可粘贴给 Codex。'}
+ catch{el('message').textContent='已选中指令，请按 Ctrl + C 复制。'}
+};
+render();
+</script></body></html>
